@@ -21,7 +21,7 @@ if (!in_array($halaman, $daftarHalaman)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIAKAD - Sistem Informasi Akademik</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="Frontend/style.css">
 </head>
 <body>
 
@@ -31,10 +31,12 @@ if (!in_array($halaman, $daftarHalaman)) {
     <aside class="sidebar" id="sidebar">
 
         <div class="brand">
-            <div class="brand-logo">S</div>
+            <div class="brand-logo">
+                <img src="Frontend/Img/logo.png" alt="">
+            </div>
             <div>
                 <h2>SIAKAD</h2>
-                <p>Sistem Informasi Akademik</p>
+                <p>UNIVERSITAS INFORMATION TECHNOLOGY</p>
             </div>
         </div>
 

@@ -2,6 +2,7 @@
 /* =========================================
    1. WARNA
 ========================================= */
+/* :root adalah selector yang mewakili elemen paling atas dalam dokumen HTML. */
 :root {
     --background: #111B17;
     --panel-left: #30483D;
@@ -16,6 +17,8 @@
 /* =========================================
    2. RESET
 ========================================= */
+/* Tanda bintang disebut universal selector.
+Artinya aturan di dalamnya diterapkan kepada seluruh elemen HTML. */
 * {
     margin: 0;
     padding: 0;
@@ -23,7 +26,7 @@
 }
 
 /* =========================================
-   3. HALAMAN UTAMA
+   3. HALAMAN UTAMA LOGIN
 ========================================= */
 .login-body {
     min-height: 100vh;
@@ -41,24 +44,15 @@
     width: 100%;
     min-height: 100vh;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.5fr 1fr;
 }
 
 /* =========================================
    5. PANEL KIRI
 ========================================= */
 .login-welcome {
-    position: relative;
-    z-index: 2;
-
     background:
-        radial-gradient(
-            circle at 25% 85%,
-            #38594A 0%,
-            transparent 45%
-        ),
         linear-gradient(
-            135deg,
             #354E42,
             #263D32,
             #1D3029
@@ -70,7 +64,6 @@
     align-items: center;
 
     text-align: center;
-    padding: 50px;
 }
 
 
@@ -78,19 +71,18 @@
    6. LOGO UNIVERSITAS
 ========================================= */
 .logo {
-    width: 170px;
-    height: 170px;
+    width: 350px;
+    height: 350px;
 
     display: flex;
     justify-content: center;
     align-items: center;
-
-    margin-bottom: 35px;
+    margin-bottom: -20px
 }
 
 .logo img {
-    width: 300px;
-    height: 300px;
+    width: 100%;
+    height: 100%;
 }
 
 /* =========================================
@@ -101,13 +93,13 @@
     font-weight: 800;
     line-height: 1.3;
 
-    margin-bottom: 18px;
+    margin-bottom: 25px;
     max-width: 600px;
 }
 
 /* DESKRIPSI UNIVERSITAS */
 .login-welcome p {
-    max-width: 650px;
+    max-width: 400px;
 
     font-size: 18px;
     line-height: 1.7;
@@ -142,10 +134,7 @@
     width: min(558px, 90%);
     height: 614px;
 
-    top: 50%;
-    left: 50%;
-
-    transform: translate(-50%, -50%);
+    margin: auto;
 
     background: var(--card);
     border: 1px solid var(--border);
@@ -307,4 +296,493 @@
     .login-form h2 {
         font-size: 27px;
     }
+}
+
+/* =========================================
+   3. HALAMAN UTAMA DASHBOARD
+========================================= */
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family:Arial, Helvetica, sans-serif
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  background: var(--panel-left);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  transition: 0.25s;
+}
+
+.sidebar.collapsed {
+  display: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.brand-logo {
+  width: 55px;
+  height: 45px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.brand-logo img {
+    width:100%;
+    height: 100%;
+}
+
+.brand h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.brand p {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: bold;
+  line-height: 1.3;
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  background: var(--text);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.sidebar-profile h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.sidebar-profile p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* NAVIGASI */
+.navigation {
+  padding: 25px 14px;
+  flex: 1;
+}
+
+.nav-title {
+  font-size: 10px;
+  font-weight: bold;
+  color: #aab8cc;
+  margin: 0 10px 15px;
+  letter-spacing: 1px;
+}
+
+.navigation a {
+  display: block;
+  padding: 13px 14px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  color: #dce4ef;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.navigation a:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: white;
+}
+
+.navigation a.active {
+  background: white;
+  color: var(--panel-left);
+  font-weight: bold;
+}
+
+.sidebar-footer {
+  padding: 18px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* HEADER */
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 68px;
+  background: var(--text);
+  border-bottom: 1px solid #e6eaf0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+.toggle-button {
+  width: 38px;
+  height: 36px;
+  background: var(--panel-left);
+  border: none;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.toggle-button:hover {
+  background: #e5eaf1;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #667085;
+  font-size: 12px;
+}
+
+.topbar-right strong {
+  background: var(--panel-left);
+  color: white;
+  padding: 7px 12px;
+  border-radius: 4px;
+}
+
+/* AREA KONTEN */
+.content-area {
+  padding: 28px;
+}
+
+/* BANNER SELAMAT DATANG */
+.welcome-section {
+  background: var(--panel-left);
+  color: white;
+  padding: 25px 28px;
+  border-radius: 8px;
+  margin-bottom: 27px;
+}
+
+.welcome-label {
+  color: #bdc9da;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
+}
+
+.welcome-section h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.welcome-section p:last-child {
+  color: #dce4ef;
+  font-size: 12px;
+}
+
+/* JUDUL BAGIAN */
+.section-heading {
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  color: var(--panel-left);
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.section-heading p {
+  color: #8792a4;
+  font-size: 12px;
+}
+
+/* TIGA KARTU RINGKASAN */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.summary-card {
+  background: var(--muted);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 95px;
+}
+
+.summary-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: var(--text);
+  color: var(--panel-left);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.summary-card p {
+  color: var(--panel-right);
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.summary-card h3 {
+  color: var(--panel-left);
+  font-size: 22px;
+}
+
+/* EMPAT KOTAK FITUR */
+.feature-section {
+  margin-top: 30px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.feature-card {
+  min-height: 105px;
+  background: white;
+  border: 1px solid #e8ecf2;
+  border-radius: 8px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  text-decoration: none;
+  color: #263247;
+  transition: 0.2s;
+}
+
+.feature-card:hover {
+  border-color: #aebed2;
+  background: #fbfcfe;
+  transform: translateY(-2px);
+}
+
+.feature-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* AKSEN WARNA LEMBUT */
+.icon-profile {
+  background: var(--muted);
+  color: var(--panel-left);
+}
+
+.icon-krs {
+  background: var(--muted);
+  color: var(--panel-left);
+}
+
+.icon-revisi {
+  background: var(--muted);
+  color: var(--panel-left);
+}
+
+.icon-jadwal {
+  background: var(--muted);
+  color: var(--panel-left);
+}
+
+.feature-text {
+  flex: 1;
+}
+
+.feature-text h3 {
+  color: #263247;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.feature-text p {
+  color: #8792a4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.feature-arrow {
+  color: #8792a4;
+  font-size: 23px;
+  margin-left: auto;
+}
+
+/* TABEL */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--text);
+  margin-top: 20px;
+}
+
+th,
+td {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--text);
+  text-align: left;
+  font-size: 12px;
+}
+
+th {
+  background: #edf1f7;
+  color: var(--panel-left);
+}
+
+/* PROFIL MAHASISWA */
+.profile-page h2 {
+  font-size: 20px;
+  color: var(--panel-left);
+  margin-bottom: 7px;
+}
+
+.profile-description {
+  color: #8792a4;
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+
+.profile-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  background: white;
+  padding: 25px;
+  border: 1px solid #e8ecf2;
+  border-radius: 8px;
+}
+
+.profile-photo,
+.profile-photo-placeholder {
+  width: 125px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #edf1f7;
+}
+
+.profile-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8792a4;
+  font-size: 12px;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 13px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.profile-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.profile-item span {
+  color: #8792a4;
+  font-size: 12px;
+}
+
+.profile-item strong {
+  color: #263247;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-empty {
+  background: white;
+  border: 1px solid #e8ecf2;
+  border-radius: 8px;
+  padding: 22px;
+  color: #8792a4;
+  font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .content-area {
+    padding: 18px;
+  }
+
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .welcome-section {
+    padding: 22px;
+  }
+
+  .welcome-section h1 {
+    font-size: 19px;
+  }
+
+  .summary-grid,
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-card {
+    flex-direction: column;
+  }
 }

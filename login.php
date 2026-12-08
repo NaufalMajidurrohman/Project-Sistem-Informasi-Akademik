@@ -13,7 +13,7 @@ if (isset($_SESSION['id_user'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - SIAKAD</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="Frontend/style.css">
 </head>
 <body class="login-body">
 
@@ -21,7 +21,7 @@ if (isset($_SESSION['id_user'])) {
 
     <div class="login-welcome">
         <div class="logo">
-            <img src="Img/logo.png" alt="logo">
+            <img src="Frontend/Img/logo.png" alt="logo">
         </div>
         <h1>UNIVERSITAS INFORMATION TECHNOLOGY</h1>
         <p>Sistem Informasi Akademik SIAKAD Mahasiswa Universitas Information Technology</p>
@@ -32,10 +32,10 @@ if (isset($_SESSION['id_user'])) {
         <p>Silakan masuk menggunakan akun SIAKAD Anda</p>
 
         <!-- FORM LOGIN -->
-        <form action="login.php" method="POST">
+        <form action="index.php" method="POST">
 
         <!-- USERNAME -->
-        <input type="text" name="Username" placeholder="masukkan username" required>
+        <input type="text" name="Username" placeholder="masukkan nim" required>
 
         <!-- PASSWORD -->
        <input type="password" name="Password" placeholder="masukkan password" required>
