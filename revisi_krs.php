@@ -1,9 +1,6 @@
 <?php
 // Contoh data KRS yang sudah dipilih
-$pilihan = [
-    [1, "Pemrograman Java", "Senin", "07.00 - 09.00", 3, 5, "A", "Naufal Majidurrahman", "Lantai 1 Ruang 3"],
-    [2, "Basis Data", "Senin", "09.00 - 11.00", 3, 5, "A", "Alwan", "Lantai 1 Ruang 4"]
-];
+$pilihan = [];
 ?>
 
 <h2>Revisi KRS</h2>

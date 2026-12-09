@@ -1,16 +1,17 @@
-
 <?php
+// Menentukan halaman yang dibuka
 $halaman = $_GET['halaman'] ?? 'dashboard';
 
-$daftarHalaman = [
-    'dashboard',
-    'profil',
-    'krs',
-    'revisi',
-    'jadwal'
+// Daftar file halaman
+$halamanFile = [
+    'profil' => 'profil.php',
+    'krs' => 'krs.php',
+    'revisi' => 'revisi_krs.php',
+    'jadwal' => 'jadwal_kuliah.php'
 ];
 
-if (!in_array($halaman, $daftarHalaman)) {
+// Memeriksa apakah halaman tersedia
+if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
     $halaman = 'dashboard';
 }
 ?>
@@ -23,6 +24,7 @@ if (!in_array($halaman, $daftarHalaman)) {
     <title>SIAKAD - Sistem Informasi Akademik</title>
     <link rel="stylesheet" href="Frontend/style.css">
 </head>
+
 <body>
 
 <div class="dashboard-container">
@@ -48,33 +50,15 @@ if (!in_array($halaman, $daftarHalaman)) {
             </div>
         </div>
 
+        <!-- MENU NAVIGASI -->
         <nav class="navigation">
             <p class="nav-title">MENU UTAMA</p>
 
-            <a href="index.php"
-               class="<?php echo $halaman == 'dashboard' ? 'active' : ''; ?>">
-                Dashboard
-            </a>
-
-            <a href="index.php?halaman=profil"
-               class="<?php echo $halaman == 'profil' ? 'active' : ''; ?>">
-                Profil Mahasiswa
-            </a>
-
-            <a href="index.php?halaman=krs"
-               class="<?php echo $halaman == 'krs' ? 'active' : ''; ?>">
-                Kartu Rencana Studi
-            </a>
-
-            <a href="index.php?halaman=revisi"
-               class="<?php echo $halaman == 'revisi' ? 'active' : ''; ?>">
-                Revisi KRS
-            </a>
-
-            <a href="index.php?halaman=jadwal"
-               class="<?php echo $halaman == 'jadwal' ? 'active' : ''; ?>">
-                Jadwal Kuliah
-            </a>
+            <a href="index.php">Dashboard</a>
+            <a href="index.php?halaman=profil">Profil Mahasiswa</a>
+            <a href="index.php?halaman=krs">Kartu Rencana Studi</a>
+            <a href="index.php?halaman=revisi">Revisi KRS</a>
+            <a href="index.php?halaman=jadwal">Jadwal Kuliah</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -86,7 +70,9 @@ if (!in_array($halaman, $daftarHalaman)) {
     <!-- KONTEN UTAMA -->
     <main class="main-content">
 
+        <!-- BAGIAN ATAS -->
         <header class="topbar">
+
             <button class="toggle-button" onclick="toggleSidebar()">
                 ☰
             </button>
@@ -95,13 +81,15 @@ if (!in_array($halaman, $daftarHalaman)) {
                 <span>Semester Aktif</span>
                 <strong>5</strong>
             </div>
+
         </header>
 
+        <!-- ISI HALAMAN -->
         <section class="content-area">
 
             <?php if ($halaman == 'dashboard') { ?>
 
-                <!-- BANNER SELAMAT DATANG -->
+                <!-- SELAMAT DATANG -->
                 <section class="welcome-section">
                     <p class="welcome-label">DASHBOARD MAHASISWA</p>
                     <h1>Selamat Datang di SIAKAD</h1>
@@ -194,21 +182,10 @@ if (!in_array($halaman, $daftarHalaman)) {
                     </div>
                 </section>
 
-            <?php } elseif ($halaman == 'profil') { ?>
+            <?php } else { ?>
 
-                <?php include __DIR__ . '/profil.php'; ?>
-
-            <?php } elseif ($halaman == 'krs') { ?>
-
-                <?php include __DIR__ . '/krs.php'; ?>
-
-            <?php } elseif ($halaman == 'revisi') { ?>
-
-                <?php include __DIR__ . '/revisi_krs.php'; ?>
-
-            <?php } elseif ($halaman == 'jadwal') { ?>
-
-                <?php include __DIR__ . '/jadwal_kuliah.php'; ?>
+                <!-- MEMANGGIL HALAMAN YANG DIPILIH -->
+                <?php include $halamanFile[$halaman]; ?>
 
             <?php } ?>
 
@@ -217,6 +194,7 @@ if (!in_array($halaman, $daftarHalaman)) {
     </main>
 </div>
 
+<!-- FUNGSI BUKA TUTUP SIDEBAR -->
 <script>
 function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('collapsed');
