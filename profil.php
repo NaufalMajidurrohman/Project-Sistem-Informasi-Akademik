@@ -8,7 +8,7 @@ $nama = "Gibran Rakabuming";
 $pordi = "Informatika";
 $email = "rakabuming@email.com";
 $alamat = "Karanganyar";
-$foto = "";
+$foto = "Siakad/Frontend/Img/gibran.png";
 
 // Cek apakah data mahasiswa sudah ada
 $stmt = mysqli_prepare(
