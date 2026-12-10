@@ -1,8 +1,10 @@
+
 <?php
 // Menentukan halaman yang dibuka
+// Jika belum memilih halaman, tampilkan dashboard
 $halaman = $_GET['halaman'] ?? 'dashboard';
 
-// Daftar file halaman
+// Daftar halaman dan nama file PHP
 $halamanFile = [
     'profil' => 'profil.php',
     'krs' => 'krs.php',
@@ -11,6 +13,7 @@ $halamanFile = [
 ];
 
 // Memeriksa apakah halaman tersedia
+// Jika tidak tersedia, kembali ke dashboard
 if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
     $halaman = 'dashboard';
 }
@@ -22,6 +25,8 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIAKAD - Sistem Informasi Akademik</title>
+
+    <!-- Menghubungkan file CSS -->
     <link rel="stylesheet" href="Frontend/style.css">
 </head>
 
@@ -30,8 +35,9 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
 <div class="dashboard-container">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar">
 
+        <!-- Logo dan nama sistem -->
         <div class="brand">
             <div class="brand-logo">
                 <img src="Frontend/Img/logo.png" alt="">
@@ -42,6 +48,7 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
             </div>
         </div>
 
+        <!-- Informasi mahasiswa -->
         <div class="sidebar-profile">
             <div class="profile-avatar">M</div>
             <div>
@@ -61,6 +68,7 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
             <a href="index.php?halaman=jadwal">Jadwal Kuliah</a>
         </nav>
 
+        <!-- Bagian bawah sidebar -->
         <div class="sidebar-footer">
             SIAKAD © 2026
         </div>
@@ -70,13 +78,10 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
     <!-- KONTEN UTAMA -->
     <main class="main-content">
 
-        <!-- BAGIAN ATAS -->
+        <!-- HEADER -->
         <header class="topbar">
 
-            <button class="toggle-button" onclick="toggleSidebar()">
-                ☰
-            </button>
-
+            <!-- Informasi semester aktif -->
             <div class="topbar-right">
                 <span>Semester Aktif</span>
                 <strong>5</strong>
@@ -87,7 +92,10 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
         <!-- ISI HALAMAN -->
         <section class="content-area">
 
-            <?php if ($halaman == 'dashboard') { ?>
+            <?php
+            // Jika halaman yang dipilih adalah dashboard
+            if ($halaman == 'dashboard') {
+            ?>
 
                 <!-- SELAMAT DATANG -->
                 <section class="welcome-section">
@@ -182,24 +190,19 @@ if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
                     </div>
                 </section>
 
-            <?php } else { ?>
+            <?php
+            } else {
 
-                <!-- MEMANGGIL HALAMAN YANG DIPILIH -->
-                <?php include $halamanFile[$halaman]; ?>
+                // Menampilkan halaman sesuai menu yang dipilih
+                include __DIR__ . '/' . $halamanFile[$halaman];
 
-            <?php } ?>
+            }
+            ?>
 
         </section>
 
     </main>
 </div>
-
-<!-- FUNGSI BUKA TUTUP SIDEBAR -->
-<script>
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('collapsed');
-}
-</script>
 
 </body>
 </html>
