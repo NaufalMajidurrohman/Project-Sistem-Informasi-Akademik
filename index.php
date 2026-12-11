@@ -1,16 +1,20 @@
 
 <?php
+// Menentukan halaman yang dibuka
+// Jika belum memilih halaman, tampilkan dashboard
 $halaman = $_GET['halaman'] ?? 'dashboard';
 
-$daftarHalaman = [
-    'dashboard',
-    'profil',
-    'krs',
-    'revisi',
-    'jadwal'
+// Daftar halaman dan nama file PHP
+$halamanFile = [
+    'profil' => 'profil.php',
+    'krs' => 'krs.php',
+    'revisi' => 'revisi_krs.php',
+    'jadwal' => 'jadwal_kuliah.php'
 ];
 
-if (!in_array($halaman, $daftarHalaman)) {
+// Memeriksa apakah halaman tersedia
+// Jika tidak tersedia, kembali ke dashboard
+if ($halaman != 'dashboard' && !isset($halamanFile[$halaman])) {
     $halaman = 'dashboard';
 }
 ?>
@@ -21,15 +25,19 @@ if (!in_array($halaman, $daftarHalaman)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIAKAD - Sistem Informasi Akademik</title>
+
+    <!-- Menghubungkan file CSS -->
     <link rel="stylesheet" href="Frontend/style.css">
 </head>
+
 <body>
 
 <div class="dashboard-container">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar">
 
+        <!-- Logo dan nama sistem -->
         <div class="brand">
             <div class="brand-logo">
                 <img src="Frontend/Img/logo.png" alt="">
@@ -40,6 +48,7 @@ if (!in_array($halaman, $daftarHalaman)) {
             </div>
         </div>
 
+        <!-- Informasi mahasiswa -->
         <div class="sidebar-profile">
             <div class="profile-avatar">M</div>
             <div>
@@ -48,35 +57,18 @@ if (!in_array($halaman, $daftarHalaman)) {
             </div>
         </div>
 
+        <!-- MENU NAVIGASI -->
         <nav class="navigation">
             <p class="nav-title">MENU UTAMA</p>
 
-            <a href="index.php"
-               class="<?php echo $halaman == 'dashboard' ? 'active' : ''; ?>">
-                Dashboard
-            </a>
-
-            <a href="index.php?halaman=profil"
-               class="<?php echo $halaman == 'profil' ? 'active' : ''; ?>">
-                Profil Mahasiswa
-            </a>
-
-            <a href="index.php?halaman=krs"
-               class="<?php echo $halaman == 'krs' ? 'active' : ''; ?>">
-                Kartu Rencana Studi
-            </a>
-
-            <a href="index.php?halaman=revisi"
-               class="<?php echo $halaman == 'revisi' ? 'active' : ''; ?>">
-                Revisi KRS
-            </a>
-
-            <a href="index.php?halaman=jadwal"
-               class="<?php echo $halaman == 'jadwal' ? 'active' : ''; ?>">
-                Jadwal Kuliah
-            </a>
+            <a href="index.php">Dashboard</a>
+            <a href="index.php?halaman=profil">Profil Mahasiswa</a>
+            <a href="index.php?halaman=krs">Kartu Rencana Studi</a>
+            <a href="index.php?halaman=revisi">Revisi KRS</a>
+            <a href="index.php?halaman=jadwal">Jadwal Kuliah</a>
         </nav>
 
+        <!-- Bagian bawah sidebar -->
         <div class="sidebar-footer">
             SIAKAD © 2026
         </div>
@@ -86,22 +78,26 @@ if (!in_array($halaman, $daftarHalaman)) {
     <!-- KONTEN UTAMA -->
     <main class="main-content">
 
+        <!-- HEADER -->
         <header class="topbar">
-            <button class="toggle-button" onclick="toggleSidebar()">
-                ☰
-            </button>
 
+            <!-- Informasi semester aktif -->
             <div class="topbar-right">
                 <span>Semester Aktif</span>
                 <strong>5</strong>
             </div>
+
         </header>
 
+        <!-- ISI HALAMAN -->
         <section class="content-area">
 
-            <?php if ($halaman == 'dashboard') { ?>
+            <?php
+            // Jika halaman yang dipilih adalah dashboard
+            if ($halaman == 'dashboard') {
+            ?>
 
-                <!-- BANNER SELAMAT DATANG -->
+                <!-- SELAMAT DATANG -->
                 <section class="welcome-section">
                     <p class="welcome-label">DASHBOARD MAHASISWA</p>
                     <h1>Selamat Datang di SIAKAD</h1>
@@ -194,34 +190,19 @@ if (!in_array($halaman, $daftarHalaman)) {
                     </div>
                 </section>
 
-            <?php } elseif ($halaman == 'profil') { ?>
+            <?php
+            } else {
 
-                <?php include __DIR__ . '/profil.php'; ?>
+                // Menampilkan halaman sesuai menu yang dipilih
+                include __DIR__ . '/' . $halamanFile[$halaman];
 
-            <?php } elseif ($halaman == 'krs') { ?>
-
-                <?php include __DIR__ . '/krs.php'; ?>
-
-            <?php } elseif ($halaman == 'revisi') { ?>
-
-                <?php include __DIR__ . '/revisi_krs.php'; ?>
-
-            <?php } elseif ($halaman == 'jadwal') { ?>
-
-                <?php include __DIR__ . '/jadwal_kuliah.php'; ?>
-
-            <?php } ?>
+            }
+            ?>
 
         </section>
 
     </main>
 </div>
-
-<script>
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('collapsed');
-}
-</script>
 
 </body>
 </html>
