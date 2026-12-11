@@ -1,26 +1,67 @@
 <?php
 include_once __DIR__ . '/koneksi.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: index.php?halaman=krs');
-    exit;
+$matakuliah = trim($_POST['Matakuliah'] ?? ($_GET['Matakuliah'] ?? ''));
+$hari       = trim($_POST['Hari']       ?? ($_GET['Hari']       ?? ''));
+$waktu      = trim($_POST['Waktu']      ?? ($_GET['Waktu']      ?? ''));
+$sks        = trim($_POST['SKS']        ?? ($_GET['SKS']        ?? ''));
+$smt        = trim($_POST['SMT']        ?? ($_GET['SMT']        ?? ''));
+$kelas      = trim($_POST['Kelas']      ?? ($_GET['Kelas']      ?? ''));
+$dosen      = trim($_POST['Dosen']      ?? ($_GET['Dosen']      ?? ''));
+$ruang      = trim($_POST['Ruang']      ?? ($_GET['Ruang']      ?? ''));
+
+$idKatalog = (int)($_POST['Id'] ?? ($_POST['id'] ?? ($_GET['Id'] ?? ($_GET['id'] ?? 0))));
+
+// Jika field langsung tidak dikirim, coba ambil berdasarkan Id dari tabel kartu_studi
+if (
+    ($matakuliah === '' || $hari === '' || $waktu === '' || $sks === '' ||
+     $smt === '' || $kelas === '' || $dosen === '' || $ruang === '') &&
+    $idKatalog > 0
+) {
+    $stmtAmbil = mysqli_prepare(
+        $koneksi,
+        "SELECT Matakuliah, Hari, Waktu, SKS, SMT, Kelas, Dosen, Ruang
+         FROM kartu_studi WHERE Id = ? LIMIT 1"
+    );
+    if ($stmtAmbil) {
+        mysqli_stmt_bind_param($stmtAmbil, "i", $idKatalog);
+        mysqli_stmt_execute($stmtAmbil);
+        $resAmbil = mysqli_stmt_get_result($stmtAmbil);
+        if ($rowKatalog = mysqli_fetch_assoc($resAmbil)) {
+            $matakuliah = trim($rowKatalog['Matakuliah'] ?? '');
+            $hari       = trim($rowKatalog['Hari']       ?? '');
+            $waktu      = trim($rowKatalog['Waktu']      ?? '');
+            $sks        = trim($rowKatalog['SKS']        ?? '');
+            $smt        = trim($rowKatalog['SMT']        ?? '');
+            $kelas      = trim($rowKatalog['Kelas']      ?? '');
+            $dosen      = trim($rowKatalog['Dosen']      ?? '');
+            $ruang      = trim($rowKatalog['Ruang']      ?? '');
+        }
+        mysqli_stmt_close($stmtAmbil);
+    }
 }
 
-$matakuliah = trim($_POST['Matakuliah'] ?? '');
-$hari       = trim($_POST['Hari'] ?? '');
-$waktu      = trim($_POST['Waktu'] ?? '');
-$sks        = trim($_POST['SKS'] ?? '');
-$smt        = trim($_POST['SMT'] ?? '');
-$kelas      = trim($_POST['Kelas'] ?? '');
-$dosen      = trim($_POST['Dosen'] ?? '');
-$ruang      = trim($_POST['Ruang'] ?? '');
+$fields = [
+    'Matakuliah' => $matakuliah,
+    'Hari'       => $hari,
+    'Waktu'      => $waktu,
+    'SKS'        => $sks,
+    'SMT'        => $smt,
+    'Kelas'      => $kelas,
+    'Dosen'      => $dosen,
+    'Ruang'      => $ruang,
+];
 
-if (
-    $matakuliah === '' || $hari === '' || $waktu === '' ||
-    $sks === '' || $smt === '' || $kelas === '' ||
-    $dosen === '' || $ruang === ''
-) {
-    echo "<script>alert('Data mata kuliah tidak lengkap.'); window.location.href='index.php?halaman=krs';</script>";
+$kosong = [];
+foreach ($fields as $key => $val) {
+    if ($val === '') {
+        $kosong[] = $key;
+    }
+}
+
+if (!empty($kosong)) {
+    $msg = "Data mata kuliah tidak lengkap. Field kosong: " . implode(', ', $kosong);
+    echo "<script>alert(" . json_encode($msg) . "); window.location.href='index.php?halaman=krs';</script>";
     exit;
 }
 
@@ -71,6 +112,6 @@ if (mysqli_stmt_execute($stmt)) {
 } else {
     $err = mysqli_stmt_error($stmt);
     mysqli_stmt_close($stmt);
-    echo "<script>alert('Gagal menyimpan data: " . htmlspecialchars($err, ENT_QUOTES) . "'); window.location.href='index.php?halaman=krs';</script>";
+    echo "<script>alert(" . json_encode("Gagal menyimpan data: " . $err) . "); window.location.href='index.php?halaman=krs';</script>";
     exit;
 }
