@@ -24,10 +24,9 @@ if (
     exit;
 }
 
-// Cegah mata kuliah & kelas yang sama masuk dua kali
 $cek = mysqli_prepare(
     $koneksi,
-    "SELECT Id FROM kartu_studi WHERE Matakuliah = ? AND Kelas = ? LIMIT 1"
+    "SELECT Id FROM reivsi_krs WHERE Matakuliah = ? AND Kelas = ? LIMIT 1"
 );
 if (!$cek) {
     die("Gagal menyiapkan query cek: " . mysqli_error($koneksi));
@@ -45,7 +44,7 @@ mysqli_stmt_close($cek);
 
 $stmt = mysqli_prepare(
     $koneksi,
-    "INSERT INTO kartu_studi (Hari, Waktu, Matakuliah, SKS, SMT, Kelas, Dosen, Ruang)
+    "INSERT INTO reivsi_krs (Hari, Waktu, Matakuliah, SKS, SMT, Kelas, Dosen, Ruang)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 );
 if (!$stmt) {
@@ -72,6 +71,6 @@ if (mysqli_stmt_execute($stmt)) {
 } else {
     $err = mysqli_stmt_error($stmt);
     mysqli_stmt_close($stmt);
-    echo "<script>alert('Gagal menambahkan mata kuliah: " . htmlspecialchars($err, ENT_QUOTES) . "'); window.location.href='index.php?halaman=krs';</script>";
+    echo "<script>alert('Gagal menyimpan data: " . htmlspecialchars($err, ENT_QUOTES) . "'); window.location.href='index.php?halaman=krs';</script>";
     exit;
 }

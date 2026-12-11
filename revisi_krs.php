@@ -2,19 +2,73 @@
 include_once __DIR__ . '/koneksi.php';
 
 $pesanSubmit = "";
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_revisi_krs'])) {
-    $cekJumlah = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM kartu_studi");
-    $rowJumlah = $cekJumlah ? mysqli_fetch_assoc($cekJumlah) : ['total' => 0];
+$tipePesan   = "";
 
-    if ((int)$rowJumlah['total'] === 0) {
-        $pesanSubmit = "Pilih atau tambahkan minimal satu mata kuliah sebelum melakukan submit KRS.";
+// Saat tombol Submit ditekan: salin data dari reivsi_krs ke jadwal_kuliah
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_revisi_krs'])) {
+    $ambilRevisi = mysqli_query($koneksi, "SELECT * FROM reivsi_krs ORDER BY Id ASC");
+
+    if (!$ambilRevisi) {
+        $pesanSubmit = "Gagal membaca data revisi KRS: " . mysqli_error($koneksi);
+        $tipePesan   = "error";
+    } elseif (mysqli_num_rows($ambilRevisi) === 0) {
+        $pesanSubmit = "Belum ada mata kuliah di Revisi KRS untuk disubmit.";
+        $tipePesan   = "error";
     } else {
-        header("Location: index.php?halaman=jadwal");
-        exit;
+        $berhasil = true;
+
+        // Kosongkan jadwal_kuliah dulu agar hasil submit tidak dobel saat disubmit ulang
+        if (!mysqli_query($koneksi, "TRUNCATE TABLE jadwal_kuliah")) {
+            $pesanSubmit = "Gagal mengosongkan jadwal kuliah: " . mysqli_error($koneksi);
+            $tipePesan   = "error";
+            $berhasil    = false;
+        }
+
+        if ($berhasil) {
+            $stmtInsert = mysqli_prepare(
+                $koneksi,
+                "INSERT INTO jadwal_kuliah (Hari, Waktu, Matakuliah, SKS, SMT, Kelas, Dosen, Ruang)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+            );
+
+            if (!$stmtInsert) {
+                $pesanSubmit = "Gagal menyiapkan query jadwal kuliah: " . mysqli_error($koneksi);
+                $tipePesan   = "error";
+                $berhasil    = false;
+            } else {
+                while ($row = mysqli_fetch_assoc($ambilRevisi)) {
+                    mysqli_stmt_bind_param(
+                        $stmtInsert,
+                        "ssssssss",
+                        $row['Hari'],
+                        $row['Waktu'],
+                        $row['Matakuliah'],
+                        $row['SKS'],
+                        $row['SMT'],
+                        $row['Kelas'],
+                        $row['Dosen'],
+                        $row['Ruang']
+                    );
+
+                    if (!mysqli_stmt_execute($stmtInsert)) {
+                        $pesanSubmit = "Gagal menyimpan ke jadwal kuliah: " . mysqli_stmt_error($stmtInsert);
+                        $tipePesan   = "error";
+                        $berhasil    = false;
+                        break;
+                    }
+                }
+                mysqli_stmt_close($stmtInsert);
+            }
+        }
+
+        if ($berhasil) {
+            header("Location: index.php?halaman=jadwal");
+            exit;
+        }
     }
 }
 
-$query = mysqli_query($koneksi, "SELECT * FROM kartu_studi ORDER BY Id ASC");
+$query = mysqli_query($koneksi, "SELECT * FROM reivsi_krs ORDER BY Id ASC");
 if (!$query) {
     die("Query gagal: " . mysqli_error($koneksi));
 }
@@ -39,14 +93,16 @@ if (!$query) {
 .btn-submit-krs:hover {
     opacity: 0.92;
 }
-.revisi-alert-warning {
+.revisi-alert {
     margin-top: 14px;
     padding: 10px 14px;
     border-radius: 6px;
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fcd34d;
     font-size: 0.9rem;
+}
+.revisi-alert.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
 }
 </style>
 
@@ -54,7 +110,7 @@ if (!$query) {
 <p>Periksa dan ubah mata kuliah yang sudah dipilih.</p>
 
 <?php if ($pesanSubmit !== ""): ?>
-    <div class="revisi-alert-warning">
+    <div class="revisi-alert <?= htmlspecialchars($tipePesan); ?>">
         <?= htmlspecialchars($pesanSubmit); ?>
     </div>
 <?php endif; ?>
@@ -98,7 +154,7 @@ if (!$query) {
                     <button type="submit" class="btn-edit">Edit</button>
                 </form>
 
-                <form method="POST" action="hapus.php" style="display:inline;" onsubmit="return confirm('Hapus mata kuliah ini dari KRS?');">
+                <form method="POST" action="hapus.php" style="display:inline;" onsubmit="return confirm('Hapus mata kuliah ini dari Revisi KRS?');">
                     <input type="hidden" name="Id" value="<?= (int)$mk['Id']; ?>">
                     <button type="submit" class="btn-delete">Hapus</button>
                 </form>
@@ -110,7 +166,7 @@ if (!$query) {
         ?>
         <tr>
             <td colspan="10" style="text-align:center;">
-                Belum ada mata kuliah yang dipilih di KRS.
+                Belum ada mata kuliah di Revisi KRS.
             </td>
         </tr>
         <?php } ?>
@@ -119,7 +175,7 @@ if (!$query) {
 </div>
 
 <div class="revisi-submit-bar">
-    <form method="POST" action="index.php?halaman=revisi" onsubmit="return confirm('Submit revisi KRS dan lanjut ke Jadwal Kuliah?');">
+    <form method="POST" action="index.php?halaman=revisi" onsubmit="return confirm('Submit Revisi KRS ke Jadwal Kuliah?');">
         <button type="submit" name="submit_revisi_krs" class="btn-submit-krs">Submit</button>
     </form>
 </div>
