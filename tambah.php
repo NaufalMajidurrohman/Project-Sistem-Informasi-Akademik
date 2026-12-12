@@ -1,117 +1,124 @@
+
 <?php
-include_once __DIR__ . '/koneksi.php';
+include 'koneksi.php';
 
-$matakuliah = trim($_POST['Matakuliah'] ?? ($_GET['Matakuliah'] ?? ''));
-$hari       = trim($_POST['Hari']       ?? ($_GET['Hari']       ?? ''));
-$waktu      = trim($_POST['Waktu']      ?? ($_GET['Waktu']      ?? ''));
-$sks        = trim($_POST['SKS']        ?? ($_GET['SKS']        ?? ''));
-$smt        = trim($_POST['SMT']        ?? ($_GET['SMT']        ?? ''));
-$kelas      = trim($_POST['Kelas']      ?? ($_GET['Kelas']      ?? ''));
-$dosen      = trim($_POST['Dosen']      ?? ($_GET['Dosen']      ?? ''));
-$ruang      = trim($_POST['Ruang']      ?? ($_GET['Ruang']      ?? ''));
+// Memeriksa tombol Tambahkan
+if (isset($_POST['tambah'])) {
 
-$idKatalog = (int)($_POST['Id'] ?? ($_POST['id'] ?? ($_GET['Id'] ?? ($_GET['id'] ?? 0))));
+    // Memeriksa apakah ada mata kuliah yang dipilih
+    if (empty($_POST['id'])) {
+        echo "<script>
+                alert('Pilih mata kuliah terlebih dahulu!');
+                window.location='index.php?halaman=krs';
+              </script>";
+        exit;
+    }
 
-// Jika field langsung tidak dikirim, coba ambil berdasarkan Id dari tabel kartu_studi
-if (
-    ($matakuliah === '' || $hari === '' || $waktu === '' || $sks === '' ||
-     $smt === '' || $kelas === '' || $dosen === '' || $ruang === '') &&
-    $idKatalog > 0
-) {
-    $stmtAmbil = mysqli_prepare(
-        $koneksi,
-        "SELECT Matakuliah, Hari, Waktu, SKS, SMT, Kelas, Dosen, Ruang
-         FROM kartu_studi WHERE Id = ? LIMIT 1"
-    );
-    if ($stmtAmbil) {
-        mysqli_stmt_bind_param($stmtAmbil, "i", $idKatalog);
-        mysqli_stmt_execute($stmtAmbil);
-        $resAmbil = mysqli_stmt_get_result($stmtAmbil);
-        if ($rowKatalog = mysqli_fetch_assoc($resAmbil)) {
-            $matakuliah = trim($rowKatalog['Matakuliah'] ?? '');
-            $hari       = trim($rowKatalog['Hari']       ?? '');
-            $waktu      = trim($rowKatalog['Waktu']      ?? '');
-            $sks        = trim($rowKatalog['SKS']        ?? '');
-            $smt        = trim($rowKatalog['SMT']        ?? '');
-            $kelas      = trim($rowKatalog['Kelas']      ?? '');
-            $dosen      = trim($rowKatalog['Dosen']      ?? '');
-            $ruang      = trim($rowKatalog['Ruang']      ?? '');
+    // Mengambil daftar ID yang dipilih
+    $daftarId = $_POST['id'];
+
+    // Menyimpan nama mata kuliah yang sudah diproses
+    $mataKuliahDipilih = [];
+
+    // Memulai transaksi
+    mysqli_begin_transaction($koneksi);
+
+    try {
+
+        // Mengambil data dari tabel kartu_studi
+        $ambil = mysqli_prepare($koneksi,
+            "SELECT * FROM kartu_studi WHERE Id = ?"
+        );
+
+        // Memeriksa mata kuliah yang sudah ada di revisi
+        $cek = mysqli_prepare($koneksi,
+            "SELECT Id FROM reivsi_krs WHERE Matakuliah = ?"
+        );
+
+        // Menyimpan data ke tabel reivsi_krs
+        $simpan = mysqli_prepare($koneksi,
+            "INSERT INTO reivsi_krs
+            (Hari, Waktu, Matakuliah, SKS, SMT, Kelas, Dosen, Ruang)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+
+        // Memproses setiap mata kuliah yang dipilih
+        foreach ($daftarId as $id) {
+
+            $id = (int) $id;
+
+            // Mengambil data mata kuliah
+            mysqli_stmt_bind_param($ambil, "i", $id);
+            mysqli_stmt_execute($ambil);
+
+            $hasil = mysqli_stmt_get_result($ambil);
+            $data = mysqli_fetch_assoc($hasil);
+
+            if (!$data) {
+                continue;
+            }
+
+            $namaMK = $data['Matakuliah'];
+
+            // Memeriksa apakah mata kuliah sudah dipilih
+            mysqli_stmt_bind_param($cek, "s", $namaMK);
+            mysqli_stmt_execute($cek);
+
+            $hasilCek = mysqli_stmt_get_result($cek);
+
+            if (mysqli_num_rows($hasilCek) > 0) {
+                continue;
+            }
+
+            // Mencegah mata kuliah yang sama dipilih dua kali
+            if (in_array($namaMK, $mataKuliahDipilih)) {
+                continue;
+            }
+
+            $mataKuliahDipilih[] = $namaMK;
+
+            // Memasukkan data ke tabel revisi
+            mysqli_stmt_bind_param(
+                $simpan,
+                "ssssssss",
+                $data['Hari'],
+                $data['Waktu'],
+                $data['Matakuliah'],
+                $data['SKS'],
+                $data['SMT'],
+                $data['Kelas'],
+                $data['Dosen'],
+                $data['Ruang']
+            );
+
+            mysqli_stmt_execute($simpan);
         }
-        mysqli_stmt_close($stmtAmbil);
+
+        // Menutup statement
+        mysqli_stmt_close($ambil);
+        mysqli_stmt_close($cek);
+        mysqli_stmt_close($simpan);
+
+        // Menyimpan perubahan database
+        mysqli_commit($koneksi);
+
+        // Membuka halaman revisi
+        header("Location: index.php?halaman=revisi");
+        exit;
+
+    } catch (Throwable $e) {
+
+        // Membatalkan perubahan jika terjadi kesalahan
+        mysqli_rollback($koneksi);
+
+        echo "Gagal menambahkan data: "
+             . htmlspecialchars($e->getMessage());
     }
-}
 
-$fields = [
-    'Matakuliah' => $matakuliah,
-    'Hari'       => $hari,
-    'Waktu'      => $waktu,
-    'SKS'        => $sks,
-    'SMT'        => $smt,
-    'Kelas'      => $kelas,
-    'Dosen'      => $dosen,
-    'Ruang'      => $ruang,
-];
-
-$kosong = [];
-foreach ($fields as $key => $val) {
-    if ($val === '') {
-        $kosong[] = $key;
-    }
-}
-
-if (!empty($kosong)) {
-    $msg = "Data mata kuliah tidak lengkap. Field kosong: " . implode(', ', $kosong);
-    echo "<script>alert(" . json_encode($msg) . "); window.location.href='index.php?halaman=krs';</script>";
-    exit;
-}
-
-$cek = mysqli_prepare(
-    $koneksi,
-    "SELECT Id FROM reivsi_krs WHERE Matakuliah = ? AND Kelas = ? LIMIT 1"
-);
-if (!$cek) {
-    die("Gagal menyiapkan query cek: " . mysqli_error($koneksi));
-}
-mysqli_stmt_bind_param($cek, "ss", $matakuliah, $kelas);
-mysqli_stmt_execute($cek);
-mysqli_stmt_store_result($cek);
-
-if (mysqli_stmt_num_rows($cek) > 0) {
-    mysqli_stmt_close($cek);
-    echo "<script>alert('Mata kuliah ini sudah ada di Revisi KRS.'); window.location.href='index.php?halaman=revisi';</script>";
-    exit;
-}
-mysqli_stmt_close($cek);
-
-$stmt = mysqli_prepare(
-    $koneksi,
-    "INSERT INTO reivsi_krs (Hari, Waktu, Matakuliah, SKS, SMT, Kelas, Dosen, Ruang)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-);
-if (!$stmt) {
-    die("Gagal menyiapkan query simpan: " . mysqli_error($koneksi));
-}
-
-mysqli_stmt_bind_param(
-    $stmt,
-    "ssssssss",
-    $hari,
-    $waktu,
-    $matakuliah,
-    $sks,
-    $smt,
-    $kelas,
-    $dosen,
-    $ruang
-);
-
-if (mysqli_stmt_execute($stmt)) {
-    mysqli_stmt_close($stmt);
-    header('Location: index.php?halaman=revisi');
-    exit;
 } else {
-    $err = mysqli_stmt_error($stmt);
-    mysqli_stmt_close($stmt);
-    echo "<script>alert(" . json_encode("Gagal menyimpan data: " . $err) . "); window.location.href='index.php?halaman=krs';</script>";
+
+    // Kembali ke halaman KRS jika tidak melalui tombol Tambahkan
+    header("Location: index.php?halaman=krs");
     exit;
 }
+?>
