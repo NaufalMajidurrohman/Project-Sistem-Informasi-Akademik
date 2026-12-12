@@ -2,11 +2,41 @@
 <?php
 include 'koneksi.php';
 
-// Memeriksa apakah tabel kartu_studi masih kosong
-$cek = mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM kartu_studi");
+// Memeriksa mode edit
+$idRevisi = isset($_GET['edit']) ? (int)$_GET['edit'] : 0;
+$modeEdit = false;
+$mataKuliahEdit = "";
+$dataEdit = null;
+
+// Mengambil data revisi yang akan diedit
+if ($idRevisi > 0) {
+
+    $stmt = mysqli_prepare($koneksi,
+        "SELECT * FROM reivsi_krs WHERE Id = ?"
+    );
+
+    mysqli_stmt_bind_param($stmt, "i", $idRevisi);
+    mysqli_stmt_execute($stmt);
+
+    $hasil = mysqli_stmt_get_result($stmt);
+    $dataEdit = mysqli_fetch_assoc($hasil);
+
+    mysqli_stmt_close($stmt);
+
+    if ($dataEdit) {
+        $modeEdit = true;
+        $mataKuliahEdit = $dataEdit['Matakuliah'];
+    }
+}
+
+// Memeriksa apakah tabel kartu_studi kosong
+$cek = mysqli_query($koneksi,
+    "SELECT COUNT(*) AS total FROM kartu_studi"
+);
+
 $jumlah = mysqli_fetch_assoc($cek);
 
-// Jika kosong, masukkan 10 data mata kuliah
+// Memasukkan 10 data jika tabel masih kosong
 if ($jumlah['total'] == 0) {
 
     $sql = "INSERT INTO kartu_studi
@@ -26,8 +56,10 @@ if ($jumlah['total'] == 0) {
     mysqli_query($koneksi, $sql);
 }
 
-// Mengambil data mata kuliah
-$query = mysqli_query($koneksi, "SELECT * FROM kartu_studi ORDER BY Id ASC");
+// Mengambil daftar mata kuliah
+$query = mysqli_query($koneksi,
+    "SELECT * FROM kartu_studi ORDER BY Id ASC"
+);
 ?>
 
 <div class="krs-page">
@@ -35,13 +67,31 @@ $query = mysqli_query($koneksi, "SELECT * FROM kartu_studi ORDER BY Id ASC");
     <h2>Kartu Rencana Studi</h2>
 
     <p class="profile-description">
-        Silakan pilih mata kuliah yang ingin diambil.
+
+        <?php if ($modeEdit) { ?>
+
+            Pilih kelas pengganti untuk
+            <?= htmlspecialchars($mataKuliahEdit); ?>.
+
+        <?php } else { ?>
+
+            Silakan pilih mata kuliah yang ingin diambil.
+
+        <?php } ?>
+
     </p>
 
-    <!-- Form untuk memilih beberapa mata kuliah -->
-    <form action="tambah.php" method="POST">
+    <!-- Form tambah atau edit -->
+    <form action="<?= $modeEdit ? 'edit.php' : 'tambah.php'; ?>"
+          method="POST">
+
+        <?php if ($modeEdit) { ?>
+            <input type="hidden" name="id_revisi"
+                   value="<?= $idRevisi; ?>">
+        <?php } ?>
 
         <div class="table-container">
+
             <table class="table-krs">
 
                 <thead>
@@ -60,16 +110,23 @@ $query = mysqli_query($koneksi, "SELECT * FROM kartu_studi ORDER BY Id ASC");
                 </thead>
 
                 <tbody>
+
                     <?php
                     $no = 1;
 
                     while ($data = mysqli_fetch_assoc($query)) {
+
+                        $sesuai = (
+                            $data['Matakuliah'] == $mataKuliahEdit
+                        );
                     ?>
+
                         <tr>
                             <td><?= $no++; ?></td>
+
                             <td><?= htmlspecialchars($data['Matakuliah']); ?></td>
-                            <td><?= $data['SKS']; ?></td>
-                            <td><?= $data['SMT']; ?></td>
+                            <td><?= htmlspecialchars($data['SKS']); ?></td>
+                            <td><?= htmlspecialchars($data['SMT']); ?></td>
                             <td><?= htmlspecialchars($data['Hari']); ?></td>
                             <td><?= htmlspecialchars($data['Waktu']); ?></td>
                             <td><?= htmlspecialchars($data['Kelas']); ?></td>
@@ -77,20 +134,62 @@ $query = mysqli_query($koneksi, "SELECT * FROM kartu_studi ORDER BY Id ASC");
                             <td><?= htmlspecialchars($data['Ruang']); ?></td>
 
                             <td>
-                                <input type="checkbox" name="id[]" value="<?= $data['Id']; ?>">
+
+                                <?php if ($modeEdit) { ?>
+
+                                    <!-- Hanya kelas mata kuliah ini yang bisa dipilih -->
+                                    <input
+                                        type="radio"
+                                        name="id_pilihan"
+                                        value="<?= $data['Id']; ?>"
+                                        <?= $sesuai ? '' : 'disabled'; ?>
+                                        <?= (
+                                            $sesuai &&
+                                            $data['Kelas'] == $dataEdit['Kelas']
+                                        ) ? 'checked' : ''; ?>
+                                    >
+
+                                <?php } else { ?>
+
+                                    <!-- Mode tambah -->
+                                    <input
+                                        type="checkbox"
+                                        name="id[]"
+                                        value="<?= $data['Id']; ?>"
+                                    >
+
+                                <?php } ?>
+
                             </td>
                         </tr>
+
                     <?php } ?>
+
                 </tbody>
 
             </table>
+
         </div>
 
-        <!-- Tombol menambahkan semua pilihan -->
+        <!-- Tombol berubah sesuai mode -->
         <div style="margin-top: 20px; text-align: right;">
-            <button type="submit" name="tambah" class="btn-tambah">
-                Tambahkan
-            </button>
+
+            <?php if ($modeEdit) { ?>
+
+                <button type="submit" name="update"
+                        class="btn-tambah">
+                    Update
+                </button>
+
+            <?php } else { ?>
+
+                <button type="submit" name="tambah"
+                        class="btn-tambah">
+                    Tambahkan
+                </button>
+
+            <?php } ?>
+
         </div>
 
     </form>
