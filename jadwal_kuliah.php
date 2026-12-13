@@ -1,105 +1,57 @@
-
 <?php
 include_once __DIR__ . '/koneksi.php';
 
-// Mengambil data jadwal kuliah yang sudah disimpan
-$query = mysqli_query(
-    $koneksi,
-    "SELECT * FROM jadwal_kuliah ORDER BY Hari, Waktu"
-);
-
-// Memeriksa apakah data berhasil diambil
+$query = mysqli_query($koneksi, "SELECT * FROM jadwal_kuliah ORDER BY Id ASC");
 if (!$query) {
     die("Query gagal: " . mysqli_error($koneksi));
 }
 ?>
 
-<div class="jadwal-page">
+<h2>Jadwal Kuliah</h2>
+<p>Daftar jadwal kuliah yang sudah disubmit.</p>
 
-    <h2>Jadwal Kuliah</h2>
-
-    <p>Daftar jadwal perkuliahan yang sudah ditetapkan melalui KRS.</p>
-
-    <div class="table-container">
-
-        <table>
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>Mata Kuliah</th>
-                    <th>Hari</th>
-                    <th>Waktu</th>
-                    <th>SKS</th>
-                    <th>Semester</th>
-                    <th>Kelas</th>
-                    <th>Dosen</th>
-                    <th>Ruang</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php
-                $no = 1;
-
-                // Menampilkan jadwal jika sudah ada
-                if (mysqli_num_rows($query) > 0) {
-
-                    while ($mk = mysqli_fetch_assoc($query)) {
-                ?>
-
-                    <tr>
-                        <td><?= $no++; ?></td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Matakuliah']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Hari']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Waktu']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['SKS']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['SMT']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Kelas']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Dosen']); ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($mk['Ruang']); ?>
-                        </td>
-                    </tr>
-
-                <?php
-                    }
-
-                } else {
-                ?>
-
-                    <tr>
-                        <td colspan="9" style="text-align:center;">
-                            Belum ada jadwal kuliah yang ditetapkan.
-                        </td>
-                    </tr>
-
-                <?php } ?>
-
-            </tbody>
-        </table>
-
-    </div>
-
+<div class="table-container">
+<table>
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Mata Kuliah</th>
+            <th>Hari</th>
+            <th>Waktu</th>
+            <th>SKS</th>
+            <th>SMT</th>
+            <th>Kelas</th>
+            <th>Dosen</th>
+            <th>Ruang</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php
+        $no = 1;
+        if (mysqli_num_rows($query) > 0) {
+            while ($jd = mysqli_fetch_assoc($query)) {
+        ?>
+        <tr>
+            <td><?= $no++; ?></td>
+            <td><?= htmlspecialchars($jd['Matakuliah']); ?></td>
+            <td><?= htmlspecialchars($jd['Hari']); ?></td>
+            <td><?= htmlspecialchars($jd['Waktu']); ?></td>
+            <td><?= htmlspecialchars($jd['SKS']); ?></td>
+            <td><?= htmlspecialchars($jd['SMT']); ?></td>
+            <td><?= htmlspecialchars($jd['Kelas']); ?></td>
+            <td><?= htmlspecialchars($jd['Dosen']); ?></td>
+            <td><?= htmlspecialchars($jd['Ruang']); ?></td>
+        </tr>
+        <?php
+            }
+        } else {
+        ?>
+        <tr>
+            <td colspan="9" style="text-align:center;">
+                Belum ada jadwal kuliah. Silakan submit dari halaman Revisi KRS.
+            </td>
+        </tr>
+        <?php } ?>
+    </tbody>
+</table>
 </div>
