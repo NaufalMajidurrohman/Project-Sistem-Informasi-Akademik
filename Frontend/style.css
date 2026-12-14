@@ -125,11 +125,8 @@ Artinya aturan di dalamnya diterapkan kepada seluruh elemen HTML. */
   position: absolute;
 
   width: min(558px, 90%);
-<<<<<<< HEAD
   height: 550px;
-=======
-  height: 614px;
->>>>>>> 1a640e67bfcf594ed4ea6f2d017d4eb5ac127281
+
 
   margin: auto;
 
